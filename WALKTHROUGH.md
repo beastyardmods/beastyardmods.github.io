@@ -278,7 +278,7 @@ A modpack is only a list of dependencies, with no ZIP. [lib/pack-solver.ts](lib/
 
 ### Closed beta
 
-Setting `BETA_PASSWORD` turns on a gate in [proxy.ts](proxy.ts), which runs before most requests. Without the right cookie, a browser sees the password page and anything else gets a "401 not allowed" answer. The cookie lasts 30 days, and changing the password logs every tester out. Uploads skip the gate for a technical reason, but they already require a signed-in account.
+Setting `BETA_PASSWORD` turns on a gate in [proxy.ts](proxy.ts), which runs before most requests. Without the right cookie, a browser sees the password page and anything else gets a "401 not allowed" answer. The cookie lasts 30 days, and changing the password logs every tester out. Uploads skip the gate for a technical reason, but they already require a signed-in account. The GitHub Pages front end can't hold that cookie, so while the beta is on it forwards visitors to the main site.
 
 ### The optional GitHub Pages front end
 

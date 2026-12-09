@@ -30,7 +30,7 @@ Your settings are saved in `deploy/windows/public.env`. It contains your email p
 
 To keep the site private while people test it, pick **7**, choose a password of at least 10 characters, then pick **2**. Visitors see a sign-in page and nothing else until they enter it. Testers get a "Closed beta" bar at the top of every page, and their browser remembers the password for 30 days.
 
-Anyone you give the password to can pass it on, so change it if it gets around. Changing it signs everyone out of the beta. The GitHub Pages frontend doesn't work while it's set. To open the site, pick **7**, press Enter without typing anything, and pick **2**.
+Anyone you give the password to can pass it on, so change it if it gets around. Changing it signs everyone out of the beta. While it's set, the GitHub Pages site sends visitors straight to the PC's sign-in page, as long as you've connected it with option **6**. To open the site, pick **7**, press Enter without typing anything, and pick **2**.
 
 ## Before announcing it
 

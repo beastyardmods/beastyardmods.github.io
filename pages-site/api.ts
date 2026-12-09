@@ -1,4 +1,4 @@
-import { backend } from "./navigation";
+import { backend, leaveForBackend } from "./navigation";
 
 export class ApiError extends Error {
   constructor(
@@ -25,6 +25,11 @@ export async function api<T>(
     body: method === "POST" ? JSON.stringify(options?.body) : undefined,
   });
   const data = await response.json().catch(() => null);
+  if (data?.beta) {
+    // The beta cookie can't be shared across sites, so testers have to use the main one.
+    leaveForBackend();
+    return new Promise<T>(() => {});
+  }
   if (!response.ok || data === null)
     throw new ApiError(
       data?.error ?? "BEASTYARD could not load this page. Try again in a moment.",

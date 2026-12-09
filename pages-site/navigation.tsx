@@ -45,6 +45,19 @@ export function pageHref(href: string) {
   return url.pathname + url.search + url.hash;
 }
 
+// The reverse of pageHref: the same page on the main site.
+export function leaveForBackend() {
+  const url = new URL(window.location.href);
+  if (url.pathname === "/mod/") {
+    const namespace = url.searchParams.get("namespace") ?? "";
+    const slug = url.searchParams.get("slug") ?? "";
+    url.pathname = "/mods/" + encodeURIComponent(namespace) + "/" + encodeURIComponent(slug);
+    url.searchParams.delete("namespace");
+    url.searchParams.delete("slug");
+  }
+  window.location.replace(backend + url.pathname + url.search);
+}
+
 function subscribe(listener: () => void) {
   window.addEventListener("popstate", listener);
   window.addEventListener("by-navigation", listener);

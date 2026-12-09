@@ -14,9 +14,14 @@ export function proxy(request: NextRequest) {
     response = NextResponse.rewrite(door);
   } else {
     response = NextResponse.json(
-      { error: "This site is in closed beta. Reload the page and enter the password." },
+      { error: "This site is in closed beta. Reload the page and enter the password.", beta: true },
       { status: 401 },
     );
+    // Without this the Pages frontend can't read the answer and thinks the server is down.
+    const frontend = process.env.BEASTYARD_PAGES_ORIGIN;
+    if (frontend && request.headers.get("origin") === frontend) {
+      response.headers.set("Access-Control-Allow-Origin", frontend);
+    }
   }
   response.headers.set("X-Robots-Tag", "noindex");
   return response;
