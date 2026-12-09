@@ -1,0 +1,48 @@
+# Local configuration and credentials
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+!*.env.example
+.envrc
+.npmrc
+.netrc
+.pgpass
+*.key
+*.pem
+*.pfx
+*.p12
+
+# Dependencies, builds, and packaging
+node_modules/
+.next/
+/next-env.d.ts
+*.tsbuildinfo
+/dist/
+/out/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Tests, logs, and data backups
+playwright-report/
+playwright/.auth/
+test-results/
+coverage/
+__pycache__/
+*.py[cod]
+*.log
+*.dump
+*.backup
+*.sql.gz
+*.sqlite*
+*.db
+
+# Local tooling and desktop metadata
+.vscode/
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini

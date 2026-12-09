@@ -1,0 +1,55 @@
+{
+	admin off
+	auto_https off
+	servers {
+		listener_wrappers {
+			proxy_protocol {
+				fallback_policy use
+			}
+		}
+	}
+}
+
+http://{$BEASTYARD_HOST} {
+	header Strict-Transport-Security "max-age=31536000"
+
+	@signed_download {
+		method GET HEAD
+		path /beastyard-delivery/release/*
+		query X-Amz-Signature=*
+	}
+	handle @signed_download {
+		header Cache-Control "private, no-store"
+		reverse_proxy storage:8333
+	}
+
+	@storage path /beastyard-delivery /beastyard-delivery/* /beastyard-quarantine /beastyard-quarantine/*
+	handle @storage {
+		respond 404
+	}
+
+	handle {
+		@upload path /api/uploads/*
+		request_body @upload {
+			max_size 250MiB
+		}
+		# These two carry a whole listing. Keep in step with listingBodyLimit in lib/model.ts.
+		@listings path /api/actions/save /api/actions/listing-edit
+		request_body @listings {
+			max_size 384KiB
+		}
+		@commands {
+			path /api/actions/* /api/auth/* /api/pages/* /api/pages-authorize /api/beta
+			not path /api/actions/save /api/actions/listing-edit
+		}
+		request_body @commands {
+			max_size 128KiB
+		}
+		encode zstd gzip
+		reverse_proxy web:3000 {
+			header_up X-Real-IP {$CLIENT_IP}
+			header_up X-Forwarded-Proto https
+			health_uri /api/health
+		}
+	}
+}

@@ -1,0 +1,10 @@
+# Prettier formats the source code. These are generated, vendored, or hand-formatted.
+.next/
+dist/
+test-results/
+package-lock.json
+next-env.d.ts
+*.md
+*.yaml
+*.yml
+*.json

@@ -1,0 +1,113 @@
+name: beastyard
+x-runtime: &runtime
+  build: .
+  image: beastyard:local
+x-storage: &storage
+  S3_ENDPOINT: http://storage:8333
+  S3_DOWNLOAD_ENDPOINT: http://localhost:8333
+  S3_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: beastyard-local
+  AWS_SECRET_ACCESS_KEY: beastyard-local-secret
+  QUARANTINE_BUCKET: beastyard-quarantine
+  DELIVERY_BUCKET: beastyard-delivery
+x-database: &database
+  DATABASE_URL: postgres://beastyard:beastyard@db:5432/beastyard
+
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: beastyard
+      POSTGRES_USER: beastyard
+      POSTGRES_PASSWORD: beastyard
+      TZ: UTC
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["pg-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beastyard -d beastyard"]
+      interval: 3s
+      retries: 25
+
+  storage:
+    image: chrislusf/seaweedfs:4.54
+    command: ["mini", "-dir=/data", "-ip=storage", "-ip.bind=0.0.0.0", "-s3.port=8333", "-admin.ui=false"]
+    environment:
+      AWS_ACCESS_KEY_ID: beastyard-local
+      AWS_SECRET_ACCESS_KEY: beastyard-local-secret
+    ports: ["127.0.0.1:8333:8333"]
+    volumes: ["storage-data:/data"]
+
+  mail:
+    image: axllent/mailpit:v1.34.0
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+
+  migrate:
+    <<: *runtime
+    command: ["npm", "run", "migrate"]
+    environment: *database
+    depends_on:
+      db: {condition: service_healthy}
+
+  buckets:
+    <<: *runtime
+    command: ["npm", "run", "operator", "--", "init-local-storage"]
+    environment: *storage
+    depends_on:
+      storage: {condition: service_started}
+    restart: "on-failure:8"
+
+  signatures:
+    build: ./scanner
+    image: beastyard-scanner:local
+    command: ["freshclam", "--daemon", "--foreground", "--stdout", "--config-file=/opt/beastyard/freshclam.conf"]
+    volumes: ["clam-signatures:/signatures"]
+    restart: unless-stopped
+
+  scanner:
+    build: ./scanner
+    image: beastyard-scanner:local
+    network_mode: none
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=1450m,mode=1777"]
+    volumes: ["clam-signatures:/signatures:ro", "scan-socket:/scan-socket"]
+    mem_limit: 2g
+    pids_limit: 32
+    cpus: 2
+    restart: unless-stopped
+
+  worker:
+    <<: *runtime
+    command: ["npm", "run", "worker"]
+    environment:
+      <<: [*database, *storage]
+      SCANNER_SOCKET: /scan-socket/clam.sock
+    volumes: ["scan-socket:/scan-socket"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      buckets: {condition: service_completed_successfully}
+      scanner: {condition: service_started}
+    restart: unless-stopped
+
+  web:
+    <<: *runtime
+    environment:
+      <<: [*database, *storage]
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env}
+      SMTP_URL: smtp://mail:1025
+      MAIL_FROM: BEASTYARD <accounts@beastyard.test>
+      BETA_PASSWORD: ${BETA_PASSWORD:-}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      buckets: {condition: service_completed_successfully}
+      mail: {condition: service_started}
+    restart: unless-stopped
+
+volumes:
+  pg-data:
+  storage-data:
+  clam-signatures:
+  scan-socket:

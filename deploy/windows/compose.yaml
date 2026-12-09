@@ -1,0 +1,167 @@
+name: beastyard-public
+
+x-app: &app
+  image: beastyard:public-local
+  pull_policy: never
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+
+x-scanner: &scanner-image
+  image: beastyard-scanner:public-local
+  pull_policy: never
+
+x-storage: &storage
+  S3_ENDPOINT: http://storage:8333
+  S3_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY:?Run Start Public BEASTYARD.cmd}
+  AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:?Run Start Public BEASTYARD.cmd}
+  QUARANTINE_BUCKET: beastyard-quarantine
+  DELIVERY_BUCKET: beastyard-delivery
+
+x-provision: &provision
+  image: postgres:16-bookworm
+  environment:
+    PGHOST: db
+    PGDATABASE: beastyard
+    PGUSER: postgres
+    PGPASSWORD: ${POSTGRES_PASSWORD:?Run Start Public BEASTYARD.cmd}
+    MIGRATION_PASSWORD: ${MIGRATION_PASSWORD:?Run Start Public BEASTYARD.cmd}
+    WEB_PASSWORD: ${WEB_PASSWORD:?Run Start Public BEASTYARD.cmd}
+    WORKER_PASSWORD: ${WORKER_PASSWORD:?Run Start Public BEASTYARD.cmd}
+
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: beastyard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run Start Public BEASTYARD.cmd}
+    volumes: ["pg-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "beastyard"]
+      interval: 3s
+      retries: 25
+    restart: unless-stopped
+
+  provision-db:
+    <<: *provision
+    command: ["psql", "--no-password", "-v", "ON_ERROR_STOP=1", "-f", "/setup.sql"]
+    volumes: ["./setup-db.sql:/setup.sql:ro"]
+    depends_on:
+      db: {condition: service_healthy}
+
+  migrate:
+    <<: *app
+    command: ["npm", "run", "migrate"]
+    environment:
+      DATABASE_URL: postgres://beastyard_migrate:${MIGRATION_PASSWORD}@db:5432/beastyard
+    depends_on:
+      provision-db: {condition: service_completed_successfully}
+
+  lock-migration-history:
+    <<: *provision
+    command: ["psql", "--no-password", "-v", "ON_ERROR_STOP=1", "-c", "REVOKE INSERT, UPDATE, DELETE ON public.schema_migrations FROM beastyard_web, beastyard_worker"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  storage:
+    image: chrislusf/seaweedfs:4.54
+    command: ["mini", "-dir=/data", "-ip=storage", "-ip.bind=0.0.0.0", "-s3.port=8333", "-admin.ui=false"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY}
+    volumes: ["storage-data:/data"]
+    restart: unless-stopped
+
+  buckets:
+    <<: *app
+    command: ["npm", "run", "operator", "--", "init-local-storage"]
+    environment: *storage
+    depends_on:
+      storage: {condition: service_started}
+    restart: "on-failure:8"
+
+  signatures:
+    <<: *scanner-image
+    command: ["freshclam", "--daemon", "--foreground", "--stdout", "--config-file=/opt/beastyard/freshclam.conf"]
+    volumes: ["clam-signatures:/signatures"]
+    restart: unless-stopped
+
+  scanner:
+    <<: *scanner-image
+    build:
+      context: ../../scanner
+    network_mode: none
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=1450m,mode=1777"]
+    volumes: ["clam-signatures:/signatures:ro", "scan-socket:/scan-socket"]
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 32
+    restart: unless-stopped
+
+  worker:
+    <<: *app
+    command: ["npm", "run", "worker"]
+    environment:
+      <<: *storage
+      DATABASE_URL: postgres://beastyard_worker:${WORKER_PASSWORD}@db:5432/beastyard
+      BEASTYARD_PRODUCTION: "1"
+      SCANNER_SOCKET: /scan-socket/clam.sock
+    volumes: ["scan-socket:/scan-socket"]
+    depends_on:
+      lock-migration-history: {condition: service_completed_successfully}
+      buckets: {condition: service_completed_successfully}
+      scanner: {condition: service_started}
+    stop_grace_period: 45s
+    healthcheck:
+      test: ["CMD", "npm", "run", "operator", "--", "health"]
+      interval: 30s
+      timeout: 10s
+      retries: 4
+      start_period: 180s
+    restart: unless-stopped
+
+  web:
+    <<: *app
+    build:
+      context: ../..
+    environment:
+      <<: *storage
+      DATABASE_URL: postgres://beastyard_web:${WEB_PASSWORD}@db:5432/beastyard
+      BEASTYARD_PRODUCTION: "1"
+      TRUST_PROXY: "1"
+      BETTER_AUTH_URL: https://${BEASTYARD_HOST:?Run Start Public BEASTYARD.cmd}
+      BEASTYARD_PAGES_ORIGIN: ${BEASTYARD_PAGES_ORIGIN:-}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Run Start Public BEASTYARD.cmd}
+      SMTP_URL: ${SMTP_URL:?Enter email settings in Start Public BEASTYARD.cmd}
+      MAIL_FROM: BEASTYARD <${SMTP_FROM:?Enter a verified sender address}>
+      S3_DOWNLOAD_ENDPOINT: https://${BEASTYARD_HOST}
+      BETA_PASSWORD: ${BETA_PASSWORD:-}
+    depends_on:
+      lock-migration-history: {condition: service_completed_successfully}
+      buckets: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2.10-alpine
+    environment:
+      BEASTYARD_HOST: ${BEASTYARD_HOST}
+      CLIENT_IP: "{http.request.remote.host}"
+    ports: ["127.0.0.1:3080:80"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
+    depends_on:
+      web: {condition: service_healthy}
+    restart: unless-stopped
+
+volumes:
+  pg-data:
+  storage-data:
+  clam-signatures:
+  scan-socket:

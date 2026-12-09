@@ -1,0 +1,18 @@
+# Used together with compose.yaml when the site goes out through a Cloudflare Tunnel.
+services:
+  proxy:
+    environment:
+      # The tunnel passes the visitor's address in a header instead of connecting from it.
+      CLIENT_IP: "{http.request.header.Cf-Connecting-Ip}"
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["live"]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Run Start BEASTYARD on Cloudflare.cmd}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    depends_on:
+      proxy: {condition: service_started}
+    restart: unless-stopped

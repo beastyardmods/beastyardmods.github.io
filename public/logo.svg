@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="256 89 552 552">
+  <clipPath id="face">
+    <path d="M320 425C320 332 388 270 527 270C668 270 735 338 735 445C735 556 648 624 526 624C404 624 320 543 320 425Z"/>
+  </clipPath>
+  <radialGradient id="skin" gradientUnits="userSpaceOnUse" cx="515" cy="400" r="250">
+    <stop offset="0" stop-color="#ff5620"/>
+    <stop offset=".5" stop-color="#f4390c"/>
+    <stop offset=".8" stop-color="#d42004"/>
+    <stop offset="1" stop-color="#960f01"/>
+  </radialGradient>
+  <radialGradient id="flush">
+    <stop offset="0" stop-color="#ff9763" stop-opacity=".85"/>
+    <stop offset=".55" stop-color="#ff7a45" stop-opacity=".4"/>
+    <stop offset="1" stop-color="#ff7a45" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="brimShade" gradientUnits="userSpaceOnUse" x1="0" y1="290" x2="0" y2="378">
+    <stop offset="0" stop-color="#6d0900" stop-opacity=".9"/>
+    <stop offset=".45" stop-color="#8a0f02" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#8a0f02" stop-opacity="0"/>
+  </linearGradient>
+  <g clip-path="url(#face)">
+    <path fill="url(#skin)" d="M300 250H760V660H300Z"/>
+    <ellipse fill="url(#flush)" cx="522" cy="362" rx="165" ry="100"/>
+    <ellipse fill="url(#flush)" cx="508" cy="436" rx="62" ry="86"/>
+    <ellipse fill="url(#flush)" cx="520" cy="590" rx="120" ry="34" opacity=".45"/>
+    <path fill="url(#brimShade)" d="M300 250H760V378H300Z"/>
+  </g>
+
+  <radialGradient id="dome" gradientUnits="userSpaceOnUse" cx="500" cy="150" r="290">
+    <stop offset="0" stop-color="#ffe369"/>
+    <stop offset=".5" stop-color="#fbc92f"/>
+    <stop offset="1" stop-color="#c98a08"/>
+  </radialGradient>
+  <linearGradient id="rib">
+    <stop offset="0" stop-color="#e6a81a"/>
+    <stop offset=".35" stop-color="#ffec8c"/>
+    <stop offset=".65" stop-color="#ffd23c"/>
+    <stop offset="1" stop-color="#c4860a"/>
+  </linearGradient>
+  <linearGradient id="brim" gradientUnits="userSpaceOnUse" x1="0" y1="220" x2="0" y2="370">
+    <stop offset="0" stop-color="#ffe266"/>
+    <stop offset=".45" stop-color="#ffd23c"/>
+    <stop offset="1" stop-color="#e0a214"/>
+  </linearGradient>
+  <linearGradient id="under" gradientUnits="userSpaceOnUse" x1="0" y1="278" x2="0" y2="350">
+    <stop offset="0" stop-color="#d99a10"/>
+    <stop offset="1" stop-color="#8f5e04"/>
+  </linearGradient>
+  <linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="280" y1="0" x2="780" y2="0">
+    <stop offset="0" stop-color="#fff6c4" stop-opacity="0"/>
+    <stop offset=".35" stop-color="#fff6c4"/>
+    <stop offset="1" stop-color="#fff6c4" stop-opacity="0"/>
+  </linearGradient>
+
+  <path id="shell" fill="url(#dome)" d="M308 250C318 214 336 184 362 180C392 136 456 112 534 110C622 112 682 148 708 192C738 198 758 232 764 272C700 258 620 248 520 246C430 246 360 252 308 250Z"/>
+  <clipPath id="onShell">
+    <use href="#shell"/>
+  </clipPath>
+  <path clip-path="url(#onShell)" fill="#a56e03" fill-opacity=".4" d="M390 248C390 180 400 124 432 108L440 248ZM568 114C588 128 592 190 596 248H575ZM630 114C668 130 680 186 682 250L664 248Z"/>
+  <g fill="url(#rib)">
+    <path d="M404 248C404 170 412 112 440 106C464 102 478 118 476 140L466 248Z"/>
+    <path d="M491 248L498 114C502 86 562 86 568 114L575 248Z"/>
+    <path d="M599 248L592 138C590 116 606 108 630 114C654 124 662 170 664 248Z"/>
+  </g>
+  <path fill="none" stroke="#fff8d2" stroke-opacity=".7" stroke-width="9" stroke-linecap="round" d="M429 190Q430 140 444 122M517 188L520 112M612 188Q609 142 614 128"/>
+
+  <path fill="url(#brim)" d="M262 308C262 262 322 232 405 226C500 219 640 228 718 250C772 266 802 303 800 337C798 357 772 370 733 378C718 316 646 282 530 278C424 274 352 296 326 346C290 338 262 326 262 308Z"/>
+  <path fill="none" stroke="#b97f06" stroke-opacity=".55" stroke-width="9" stroke-linecap="round" d="M318 250C344 235 372 229 405 226C500 219 640 228 718 250C734 255 746 261 756 268"/>
+  <path fill="url(#under)" d="M326 346C352 296 424 274 530 278C646 282 718 316 733 378C716 334 644 304 530 302C428 300 356 316 326 346Z"/>
+  <path fill="url(#lip)" d="M280 296C340 248 450 244 545 246C650 250 736 272 784 316C720 280 630 264 530 262C420 260 340 270 280 296Z"/>
+
+  <radialGradient id="eyeGlow">
+    <stop offset=".6" stop-color="#ffc2a0"/>
+    <stop offset=".78" stop-color="#ff8350" stop-opacity=".7"/>
+    <stop offset="1" stop-color="#ff6a30" stop-opacity="0"/>
+  </radialGradient>
+  <g fill="url(#eyeGlow)">
+    <ellipse cx="396" cy="426" rx="60" ry="65"/>
+    <ellipse cx="620" cy="436" rx="66" ry="68"/>
+  </g>
+  <g fill="#fff">
+    <ellipse cx="396" cy="426" rx="40" ry="44"/>
+    <ellipse cx="620" cy="436" rx="45" ry="46"/>
+  </g>
+
+  <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6e4237"/>
+    <stop offset=".5" stop-color="#5c342c"/>
+    <stop offset="1" stop-color="#3d201c"/>
+  </linearGradient>
+  <radialGradient id="shine">
+    <stop offset="0" stop-color="#c49a8d" stop-opacity=".75"/>
+    <stop offset=".5" stop-color="#a87769" stop-opacity=".35"/>
+    <stop offset="1" stop-color="#a87769" stop-opacity="0"/>
+  </radialGradient>
+  <defs>
+    <path id="stache" d="M114 330C142 298 160 236 208 190C258 146 402 100 535 98C682 100 822 152 924 206C980 240 1000 300 1022 342L1054 376C1046 394 1018 392 988 387C958 388 938 370 900 373C868 382 832 362 792 368C754 370 724 348 690 354C640 350 598 328 555 304C520 328 482 336 442 340C412 356 378 336 342 350C302 364 262 340 222 354C190 362 140 354 118 346C108 342 108 336 114 330Z"/>
+  </defs>
+  <g transform="translate(360 430) scale(.25)">
+    <use href="#stache" y="22" fill="#7a0a00" fill-opacity=".3"/>
+    <use href="#stache" y="40" fill="#7a0a00" fill-opacity=".16"/>
+    <use href="#stache" fill="url(#hair)"/>
+    <g fill="url(#shine)">
+      <ellipse cx="565" cy="196" rx="150" ry="98"/>
+      <ellipse cx="404" cy="254" rx="52" ry="88" transform="rotate(22 404 254)"/>
+      <ellipse cx="718" cy="260" rx="56" ry="90" transform="rotate(-28 718 260)"/>
+      <ellipse cx="292" cy="266" rx="38" ry="70" transform="rotate(34 292 266)"/>
+      <ellipse cx="846" cy="286" rx="38" ry="70" transform="rotate(-38 846 286)"/>
+    </g>
+    <path fill="#34191a" fill-opacity=".45" d="M222 354Q228 296 274 246Q250 300 244 350ZM342 350Q340 288 372 236Q362 296 364 344ZM442 340Q436 296 452 254Q452 300 462 337ZM690 354Q688 298 654 252Q668 306 668 350ZM792 368Q784 308 748 262Q766 318 768 365ZM900 373Q890 322 854 282Q872 330 876 370Z"/>
+  </g>
+</svg>

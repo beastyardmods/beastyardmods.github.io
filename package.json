@@ -1,0 +1,53 @@
+{
+  "name": "beastyard",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "build:pages": "node scripts/build-pages.mjs",
+    "start": "next start",
+    "typecheck": "tsc -p tsconfig.check.json --noEmit",
+    "migrate": "node --env-file-if-exists=.env --import tsx scripts/migrate.ts",
+    "worker": "node --env-file-if-exists=.env --import tsx scripts/worker.ts",
+    "operator": "node --env-file-if-exists=.env --import tsx scripts/operator.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@aws-sdk/lib-storage": "^3.900.0",
+    "@aws-sdk/s3-request-presigner": "^3.900.0",
+    "better-auth": "^1.4.0",
+    "drizzle-orm": "^0.45.0",
+    "next": "^16.0.0",
+    "nodemailer": "^10.6.1",
+    "pg": "^8.16.0",
+    "pg-boss": "^12.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "semver": "^7.7.0",
+    "tsx": "^4.21.0",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^24.0.0",
+    "@types/nodemailer": "^7.0.0",
+    "@types/pg": "^8.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/semver": "^7.7.0",
+    "esbuild": "^0.28.2",
+    "prettier": "3.10.2",
+    "typescript": "~5.9.0"
+  }
+}

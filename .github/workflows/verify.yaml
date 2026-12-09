@@ -1,0 +1,63 @@
+name: Verify BEASTYARD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      BEASTYARD_TEST_DB: "1"
+      E2E_BASE_URL: http://localhost:3000
+      MAILPIT_URL: http://localhost:8025
+      DATABASE_URL: postgres://beastyard:beastyard@127.0.0.1:5434/beastyard
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm audit --omit=dev --audit-level=high
+      - run: python3 -m py_compile scanner/scan.py
+      - name: Build and start the isolated stack
+        run: |
+          printf 'BETTER_AUTH_SECRET=%s\n' "$(openssl rand -hex 32)" > .env
+          docker compose up -d --build --wait --wait-timeout 120
+      - name: Test PostgreSQL without production workers
+        run: |
+          docker compose exec -T db createdb -U beastyard beastyard_integration
+          export DATABASE_URL=postgres://beastyard:beastyard@127.0.0.1:5434/beastyard_integration
+          npm run migrate
+          npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for ClamAV signatures
+        run: |
+          timeout 300 bash -c 'until docker compose exec -T scanner sh -c "test -s /signatures/main.cvd && (test -s /signatures/daily.cvd || test -s /signatures/daily.cld)"; do sleep 5; done'
+      - run: npm run test:e2e
+      - name: Verify scanner failure keeps uploads quarantined
+        run: |
+          docker compose stop scanner
+          trap 'docker compose start scanner' EXIT
+          BEASTYARD_SCANNER_OUTAGE=1 npm run test:e2e -- --grep "scanner outage" --output test-results/scanner-outage
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: browser-evidence
+          path: test-results
+          if-no-files-found: ignore
+      - name: Service logs on failure
+        if: failure()
+        run: docker compose logs --tail 120
+      - name: Stop isolated services
+        if: always()
+        run: docker compose down -v
