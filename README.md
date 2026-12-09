@@ -6,6 +6,23 @@ A dedicated Gang Beasts modding site with the goal of reducing the amount of AI 
 
 Not affiliated with Boneloaf or Thunderstore. Most existing Gang Beasts packages are on [Thunderstore](https://thunderstore.io/c/gang-beasts/).
 
+## Screenshots
+
+The mods and creators in these screenshots are made up to show what the site looks like. None of them are real releases.
+
+<p>
+  <img src="docs/screenshots/home.jpg" width="100%" alt="Home page with search, featured mods and featured maps">
+</p>
+<p>
+  <img src="docs/screenshots/maps.jpg" width="49%" alt="Browsing maps, with filters for verified and AI-generated mods">
+  <img src="docs/screenshots/mod-page.jpg" width="49%" alt="A map page with its download button, compatibility details and test record">
+</p>
+<p>
+  <img src="docs/screenshots/phone-home.jpg" width="32%" alt="Home page on a phone">
+  <img src="docs/screenshots/phone-mod.jpg" width="32%" alt="A map page on a phone">
+  <img src="docs/screenshots/phone-browse.jpg" width="32%" alt="The mod list on a phone">
+</p>
+
 ## Running it
 
 You need Docker with Compose. Node 24+ and Python 3 are only needed for scripts and tests outside Docker.
